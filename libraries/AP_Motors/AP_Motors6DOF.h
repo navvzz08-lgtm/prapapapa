@@ -7,6 +7,7 @@
 #include <AP_Math/AP_Math.h>        // ArduPilot Mega Vector/Matrix math Library
 #include <RC_Channel/RC_Channel.h>     // RC Channel Library
 #include "AP_MotorsMatrix.h"
+#include "AP_MotorsTiltAlloc.h"
 
 /// @class      AP_MotorsMatrix
 class AP_Motors6DOF : public AP_MotorsMatrix {
@@ -26,7 +27,8 @@ public:
         SUB_FRAME_SIMPLEROV_3,
         SUB_FRAME_SIMPLEROV_4,
         SUB_FRAME_SIMPLEROV_5,
-        SUB_FRAME_CUSTOM
+        SUB_FRAME_CUSTOM,
+        SUB_FRAME_JALPARI_TILT          // 4 tilting corner pods + bow/stern verticals, allocated each loop
     } sub_frame_t;
 
     // Override parent
@@ -64,10 +66,28 @@ protected:
     void output_armed_stabilizing() override;
     void output_armed_stabilizing_vectored();
     void output_armed_stabilizing_vectored_6dof();
+    void output_armed_stabilizing_jalpari_tilt();
+    void jalpari_tilt_configure();
+    void jalpari_tilt_output_servos();
 
     // Parameters
     AP_Int8             _motor_reverse[AP_MOTORS_MAX_NUM_MOTORS];
     AP_Float            _forwardVerticalCouplingFactor;
+
+    // Jalpari tilt frame (FRAME_CONFIG 8)
+    AP_Float            _tlt_max_force[3];      // N at full forward / lateral / throttle command
+    AP_Float            _tlt_max_torque[3];     // N.m at full roll / pitch / yaw command
+    AP_Float            _tlt_home_deg;
+    AP_Float            _tlt_limit_deg;
+    AP_Float            _tlt_rate_dps;
+    AP_Float            _tlt_us_per_rad;
+    AP_Float            _tlt_current_max;
+    AP_Float            _tlt_cg[3];
+    AP_Int16            _tlt_pwm_cap;
+    AP_Int8             _tlt_move;
+    AP_MotorsTiltAlloc  _tilt_alloc;
+    AP_MotorsTiltAlloc::Result _tilt_out {};
+    uint32_t            _tilt_cfg_ms = 0;
 
     float               _forward_factor[AP_MOTORS_MAX_NUM_MOTORS]; // each motors contribution to forward/backward
     float               _lateral_factor[AP_MOTORS_MAX_NUM_MOTORS];  // each motors contribution to lateral (left/right)

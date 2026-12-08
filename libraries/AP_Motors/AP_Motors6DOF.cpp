@@ -19,6 +19,7 @@
 
 #include <AP_BattMonitor/AP_BattMonitor.h>
 #include <AP_HAL/AP_HAL.h>
+#include <SRV_Channel/SRV_Channel.h>
 #include "AP_Motors6DOF.h"
 
 extern const AP_HAL::HAL& hal;
@@ -118,6 +119,133 @@ const AP_Param::GroupInfo AP_Motors6DOF::var_info[] = {
     // @User: Standard
     AP_GROUPINFO("12_DIRECTION", 13, AP_Motors6DOF, _motor_reverse[11], 1),
 
+    // @Param: TLT_FX_MAX
+    // @DisplayName: Jalpari tilt frame: forward force at full command
+    // @Description: (FRAME_CONFIG 8 only) Force asked of the thrust allocator at full forward command
+    // @Units: N
+    // @Range: 1 150
+    // @User: Advanced
+    AP_GROUPINFO("TLT_FX_MAX", 14, AP_Motors6DOF, _tlt_max_force[0], 66.0f),
+
+    // @Param: TLT_FY_MAX
+    // @DisplayName: Jalpari tilt frame: lateral force at full command
+    // @Description: (FRAME_CONFIG 8 only) Force asked of the thrust allocator at full lateral command
+    // @Units: N
+    // @Range: 1 150
+    // @User: Advanced
+    AP_GROUPINFO("TLT_FY_MAX", 15, AP_Motors6DOF, _tlt_max_force[1], 35.0f),
+
+    // @Param: TLT_FZ_MAX
+    // @DisplayName: Jalpari tilt frame: vertical force at full command
+    // @Description: (FRAME_CONFIG 8 only) Force asked of the bow and stern thrusters at full throttle command
+    // @Units: N
+    // @Range: 1 150
+    // @User: Advanced
+    AP_GROUPINFO("TLT_FZ_MAX", 16, AP_Motors6DOF, _tlt_max_force[2], 42.0f),
+
+    // @Param: TLT_MX_MAX
+    // @DisplayName: Jalpari tilt frame: roll torque at full command
+    // @Description: (FRAME_CONFIG 8 only) Torque asked of the thrust allocator at full roll command
+    // @Units: N.m
+    // @Range: 0.1 50
+    // @User: Advanced
+    AP_GROUPINFO("TLT_MX_MAX", 17, AP_Motors6DOF, _tlt_max_torque[0], 9.6f),
+
+    // @Param: TLT_MY_MAX
+    // @DisplayName: Jalpari tilt frame: pitch torque at full command
+    // @Description: (FRAME_CONFIG 8 only) Torque asked of the thrust allocator at full pitch command
+    // @Units: N.m
+    // @Range: 0.1 50
+    // @User: Advanced
+    AP_GROUPINFO("TLT_MY_MAX", 18, AP_Motors6DOF, _tlt_max_torque[1], 9.5f),
+
+    // @Param: TLT_MZ_MAX
+    // @DisplayName: Jalpari tilt frame: yaw torque at full command
+    // @Description: (FRAME_CONFIG 8 only) Torque asked of the thrust allocator at full yaw command
+    // @Units: N.m
+    // @Range: 0.1 50
+    // @User: Advanced
+    AP_GROUPINFO("TLT_MZ_MAX", 19, AP_Motors6DOF, _tlt_max_torque[2], 19.0f),
+
+    // @Param: TLT_HOME
+    // @DisplayName: Jalpari tilt frame: pod home angle
+    // @Description: (FRAME_CONFIG 8 only) Pod angle of the home pose, applied as + - + - to RF RA LF LA
+    // @Units: deg
+    // @Range: 0 80
+    // @User: Advanced
+    AP_GROUPINFO("TLT_HOME", 20, AP_Motors6DOF, _tlt_home_deg, 35.0f),
+
+    // @Param: TLT_LIMIT
+    // @DisplayName: Jalpari tilt frame: pod angle limit
+    // @Description: (FRAME_CONFIG 8 only) Largest pod angle either way from flat
+    // @Units: deg
+    // @Range: 10 89
+    // @User: Advanced
+    AP_GROUPINFO("TLT_LIMIT", 21, AP_Motors6DOF, _tlt_limit_deg, 83.0f),
+
+    // @Param: TLT_RATE
+    // @DisplayName: Jalpari tilt frame: pod servo speed
+    // @Description: (FRAME_CONFIG 8 only) How fast the pod servos turn. The allocator assumes the pods follow at this speed (there is no angle feedback), so do not set it faster than the servos really are
+    // @Units: deg/s
+    // @Range: 10 600
+    // @User: Advanced
+    AP_GROUPINFO("TLT_RATE", 22, AP_Motors6DOF, _tlt_rate_dps, 229.0f),
+
+    // @Param: TLT_US_RAD
+    // @DisplayName: Jalpari tilt frame: servo pulse per radian
+    // @Description: (FRAME_CONFIG 8 only) Servo pulse change per radian of pod angle; negative reverses the servo. 1500 us = pod flat
+    // @Units: PWM
+    // @Range: -1500 1500
+    // @User: Advanced
+    AP_GROUPINFO("TLT_US_RAD", 23, AP_Motors6DOF, _tlt_us_per_rad, 636.6f),
+
+    // @Param: TLT_CURR
+    // @DisplayName: Jalpari tilt frame: thruster current limit
+    // @Description: (FRAME_CONFIG 8 only) Estimated thruster current from the 48 V tether the allocator stays under, cutting the pilot's translation first. 0 disables
+    // @Units: A
+    // @Range: 0 30
+    // @User: Advanced
+    AP_GROUPINFO("TLT_CURR", 24, AP_Motors6DOF, _tlt_current_max, 25.0f),
+
+    // @Param: TLT_CG_X
+    // @DisplayName: Jalpari tilt frame: CG x
+    // @Description: (FRAME_CONFIG 8 only) Centre of gravity, forward of the base_link origin (CAD frame)
+    // @Units: m
+    // @Range: -0.3 0.3
+    // @User: Advanced
+    AP_GROUPINFO("TLT_CG_X", 25, AP_Motors6DOF, _tlt_cg[0], 0.0589f),
+
+    // @Param: TLT_CG_Y
+    // @DisplayName: Jalpari tilt frame: CG y
+    // @Description: (FRAME_CONFIG 8 only) Centre of gravity, left of the base_link origin (CAD frame)
+    // @Units: m
+    // @Range: -0.3 0.3
+    // @User: Advanced
+    AP_GROUPINFO("TLT_CG_Y", 26, AP_Motors6DOF, _tlt_cg[1], 0.0001f),
+
+    // @Param: TLT_CG_Z
+    // @DisplayName: Jalpari tilt frame: CG z
+    // @Description: (FRAME_CONFIG 8 only) Centre of gravity, above the base_link origin (bottom of the skids)
+    // @Units: m
+    // @Range: 0 0.4
+    // @User: Advanced
+    AP_GROUPINFO("TLT_CG_Z", 27, AP_Motors6DOF, _tlt_cg[2], 0.1252f),
+
+    // @Param: TLT_PWM_CAP
+    // @DisplayName: Jalpari tilt frame: ESC pulse cap
+    // @Description: (FRAME_CONFIG 8 only) ESC pulses stay within this of 1500 us
+    // @Units: PWM
+    // @Range: 25 400
+    // @User: Advanced
+    AP_GROUPINFO("TLT_PWM_CAP", 28, AP_Motors6DOF, _tlt_pwm_cap, 400),
+
+    // @Param: TLT_MOVE
+    // @DisplayName: Jalpari tilt frame: move pods
+    // @Description: (FRAME_CONFIG 8 only) 1: pods re-aim for big lasting demands and return home. 0: pods stay at the home pose
+    // @Values: 0:Pods fixed at home,1:Pods move
+    // @User: Advanced
+    AP_GROUPINFO("TLT_MOVE", 29, AP_Motors6DOF, _tlt_move, 1),
+
     AP_GROUPEND
 };
 
@@ -175,22 +303,24 @@ void AP_Motors6DOF::setup_motors(motor_frame_class frame_class, motor_frame_type
         add_motor_raw_6dof(AP_MOTORS_MOT_6,     -1.0f,          0,              0,              -1.0f,              0,                  0,              6);
         break;
 
-    case SUB_FRAME_CUSTOM:
-        // Jalpari rev G.14: 4 tilting corner T200s + bow/stern verticals.
-        // Tilts fixed at front pair +30 deg, rear pair -30 deg (same tilt on all four loses roll).
-        // Generated by jalpari_matrix.py from jalpari_params.json, CG arms stowed.
-        // Factors are the pseudo-inverse of the thruster effect matrix, so each command
-        // produces only its own motion.
-        // Motor order M1..M6 = RF, LF, RA, LA, bow, stern (assumed, confirm against wiring).
-        _frame_class_string = "JALPARI_G14_F30_R-30";
+    case SUB_FRAME_JALPARI_TILT:
+        // Thrusts and pod angles come from AP_MotorsTiltAlloc every loop (output_armed_stabilizing_jalpari_tilt).
+        // This table is the home pose (+-35 deg, CG arms forward), used only by motor detection and reporting.
+        // Motor order M1..M6 = RF, RA, LF, LA, bow, stern (the sim's thruster order).
+        _frame_class_string = "JALPARI_TILT";
         //                 Motor #              Roll Factor     Pitch Factor    Yaw Factor      Throttle Factor     Forward Factor      Lateral Factor  Testing Order
-        add_motor_raw_6dof(AP_MOTORS_MOT_1,     -1.000f,        0,              -1.000f,        0,                  0.999f,             -0.177f,        1);
-        add_motor_raw_6dof(AP_MOTORS_MOT_2,     1.000f,         0,              -1.000f,        0,                  -1.000f,            -0.952f,        2);
-        add_motor_raw_6dof(AP_MOTORS_MOT_3,     1.000f,         0,              -1.000f,        0,                  0.999f,             0.225f,         3);
-        add_motor_raw_6dof(AP_MOTORS_MOT_4,     -1.000f,        0,              -1.000f,        0,                  -1.000f,            1.000f,         4);
-        add_motor_raw_6dof(AP_MOTORS_MOT_5,     0,              1.000f,         0.885f,         0.865f,             0.583f,             0.567f,         5);
-        add_motor_raw_6dof(AP_MOTORS_MOT_6,     0,              -1.000f,        -0.885f,        1.000f,             -0.583f,            0.610f,         6);
+        add_motor_raw_6dof(AP_MOTORS_MOT_1,     -1.0f,          0,              -0.985f,        0,                  0.999f,             -0.398f,        1);
+        add_motor_raw_6dof(AP_MOTORS_MOT_2,     1.0f,           0,              -0.985f,        0,                  0.999f,             0.163f,         2);
+        add_motor_raw_6dof(AP_MOTORS_MOT_3,     1.0f,           0,              -0.985f,        0,                  -1.0f,              -1.0f,          3);
+        add_motor_raw_6dof(AP_MOTORS_MOT_4,     -1.0f,          0,              -0.985f,        0,                  -1.0f,              0.765f,         4);
+        add_motor_raw_6dof(AP_MOTORS_MOT_5,     0,              1.0f,           1.0f,           1.0f,               0.525f,             0.786f,         5);
+        add_motor_raw_6dof(AP_MOTORS_MOT_6,     0,              -1.0f,          -1.0f,          0.474f,             -0.525f,            0.548f,         6);
+        jalpari_tilt_configure();
         break;
+
+    case SUB_FRAME_CUSTOM:
+        // Put your custom motor setup here
+        //break;
 
     case SUB_FRAME_SIMPLEROV_3:
         _frame_class_string = "SIMPLEROV_3";
@@ -288,6 +418,10 @@ void AP_Motors6DOF::output_to_motors()
             rc_write(i, motor_out[i]);
         }
     }
+
+    if ((sub_frame_t)_active_frame_class == SUB_FRAME_JALPARI_TILT) {
+        jalpari_tilt_output_servos();
+    }
 }
 
 float AP_Motors6DOF::get_current_limit_max_throttle()
@@ -301,7 +435,9 @@ float AP_Motors6DOF::get_current_limit_max_throttle()
 // ToDo calculate headroom for rpy to be added for stabilization during full throttle/forward/lateral commands
 void AP_Motors6DOF::output_armed_stabilizing()
 {
-    if ((sub_frame_t)_active_frame_class == SUB_FRAME_VECTORED) {
+    if ((sub_frame_t)_active_frame_class == SUB_FRAME_JALPARI_TILT) {
+        output_armed_stabilizing_jalpari_tilt();
+    } else if ((sub_frame_t)_active_frame_class == SUB_FRAME_VECTORED) {
         output_armed_stabilizing_vectored();
     } else if ((sub_frame_t)_active_frame_class == SUB_FRAME_VECTORED_6DOF) {
         output_armed_stabilizing_vectored_6dof();
@@ -584,4 +720,107 @@ bool AP_Motors6DOF::set_reversed(int motor_number, bool reversed) {
         _motor_reverse[motor_number].set_and_save(1);
     }
     return true;
+}
+
+void AP_Motors6DOF::jalpari_tilt_configure()
+{
+    AP_MotorsTiltAlloc::Config c;
+    for (uint8_t i = 0; i < 3; i++) {
+        c.cg[i] = _tlt_cg[i];
+    }
+    c.tilt_max = radians(constrain_float(_tlt_limit_deg, 10.0f, 89.0f));
+    c.tilt_rate = radians(MAX(_tlt_rate_dps.get(), 1.0f));
+    c.home_rad = radians(constrain_float(_tlt_home_deg, 0.0f, degrees(c.tilt_max)));
+    c.current_limit_48v = MAX(_tlt_current_max.get(), 0.0f);
+    c.cap_us = constrain_float(_tlt_pwm_cap.get(), 25, 400);
+    c.move_pods = _tlt_move != 0;
+    _tilt_alloc.configure(c);
+    _tilt_cfg_ms = AP_HAL::millis();
+}
+
+// Jalpari tilt frame: ArduSub's commands (normalised, body NED) become a wanted force / torque in newtons
+// (body REP-103: x forward, y left, z up), which AP_MotorsTiltAlloc turns into 6 thrusts and 4 pod angles.
+// Priority: roll / pitch first, then yaw, then the pilot's translation; up / down on bow + stern only.
+void AP_Motors6DOF::output_armed_stabilizing_jalpari_tilt()
+{
+    // pick up parameter changes (cheap, once a second)
+    if (AP_HAL::millis() - _tilt_cfg_ms > 1000) {
+        jalpari_tilt_configure();
+    }
+    const float dt = constrain_float(_dt_s, 0.0005f, 0.05f);
+
+    limit.set_all(false);
+
+    if (_spool_state == SpoolState::SHUT_DOWN || _spool_state == SpoolState::GROUND_IDLE) {
+        _tilt_alloc.park(dt, _tilt_out);
+        for (uint8_t i = 0; i < AP_MOTORS_MAX_NUM_MOTORS; i++) {
+            _thrust_rpyt_out[i] = 0.0f;
+        }
+        return;
+    }
+
+    float throttle_thrust = get_throttle_bidirectional();
+    if (throttle_thrust <= -_throttle_thrust_max) {
+        throttle_thrust = -_throttle_thrust_max;
+        limit.throttle_lower = true;
+    }
+    if (throttle_thrust >= _throttle_thrust_max) {
+        throttle_thrust = _throttle_thrust_max;
+        limit.throttle_upper = true;
+    }
+    const float roll_thrust = _roll_in + _roll_in_ff;
+    const float pitch_thrust = _pitch_in + _pitch_in_ff;
+    const float yaw_thrust = _yaw_in + _yaw_in_ff;
+
+    // NED -> REP-103: y and z flip, so lateral, pitch and yaw change sign; throttle (+ = up) does not
+    const float level[6] = {0, 0, 0, roll_thrust * _tlt_max_torque[0], -pitch_thrust * _tlt_max_torque[1], 0};
+    const float hold[6] = {0, 0, throttle_thrust * _tlt_max_force[2], 0, 0, -yaw_thrust * _tlt_max_torque[2]};
+    const float drive[6] = {_forward_in * _tlt_max_force[0], -_lateral_in * _tlt_max_force[1], 0, 0, 0, 0};
+
+    _tilt_alloc.allocate(level, hold, drive, dt, _tilt_out);
+
+    if (_tilt_out.level_scale < 0.999f) {
+        limit.roll = true;
+        limit.pitch = true;
+    }
+    if (_tilt_out.hold_scale < 0.999f) {
+        limit.yaw = true;
+    }
+    if (_tilt_out.heave_scale < 0.999f) {
+        if (throttle_thrust > 0) {
+            limit.throttle_upper = true;
+        } else {
+            limit.throttle_lower = true;
+        }
+    }
+
+    // T200 model pulse offset -> the -1..1 thrust that calc_thrust_to_pwm() maps back to that pulse
+    const float range_up = MAX(get_pwm_output_max() - 1500, 1);
+    const float range_down = MAX(1500 - get_pwm_output_min(), 1);
+    for (uint8_t i = 0; i < AP_MOTORS_MAX_NUM_MOTORS; i++) {
+        if (!motor_enabled[i]) {
+            continue;
+        }
+        if (i >= AP_MotorsTiltAlloc::NUM_THRUSTERS) {
+            _thrust_rpyt_out[i] = 0.0f;
+            continue;
+        }
+        const float d = _motor_reverse[i] * _tilt_out.pwm_offset_us[i];
+        _thrust_rpyt_out[i] = constrain_float(d / (d > 0 ? range_up : range_down), -1.0f, 1.0f);
+    }
+}
+
+// pods: RF -> tiltMotorRight, RA -> tiltMotorRearRight, LF -> tiltMotorLeft, LA -> tiltMotorRearLeft
+void AP_Motors6DOF::jalpari_tilt_output_servos()
+{
+    static const SRV_Channel::Function fn[AP_MotorsTiltAlloc::NUM_PODS] = {
+        SRV_Channel::k_tiltMotorRight,
+        SRV_Channel::k_tiltMotorRearRight,
+        SRV_Channel::k_tiltMotorLeft,
+        SRV_Channel::k_tiltMotorRearLeft,
+    };
+    for (uint8_t k = 0; k < AP_MotorsTiltAlloc::NUM_PODS; k++) {
+        const float pwm = 1500.0f + _tlt_us_per_rad * _tilt_out.tilt_cmd[k];
+        SRV_Channels::set_output_pwm(fn[k], uint16_t(constrain_float(pwm, 500.0f, 2500.0f)));
+    }
 }

@@ -1,7 +1,7 @@
 # Builds ArduSub 4.7.3 + the Jalpari custom frame for the CUAV 7-Nano.
 # Put this file at .github/workflows/build-jalpari-ardusub.yml in a fork of
 # ArduPilot/ardupilot, on a branch made from the Sub-4.7.3 tag with the
-# jalpari-custom-frame patch applied. Run it from the Actions tab
+# Jalpari changes applied. Run it from the Actions tab
 # ("Run workflow"), then download ardusub.apj from the run's artifacts.
 # Not yet run: check the first run's log.
 name: Build Jalpari ArduSub (CUAV-7-Nano)
@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'libraries/AP_Motors/AP_Motors6DOF.cpp'
+      - 'libraries/AP_Motors/**'
+      - 'ArduSub/**'
       - '.github/workflows/build-jalpari-ardusub.yml'
 
 jobs:

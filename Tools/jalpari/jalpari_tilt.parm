@@ -1,0 +1,18 @@
+# Starter settings for the Jalpari tilt frame (ArduSub 4.7.3 + AP_MotorsTiltAlloc).
+# Load in QGC: Vehicle Setup > Parameters > Tools > Load from file. Reboot afterwards.
+# Assumed wiring (check against the real harness before arming):
+#   M1..M6  = ESCs for RF, RA, LF, LA corner pods, bow, stern
+#   M9..M12 = tilt servos for RF, RA, LF, LA
+FRAME_CONFIG 8
+# tilt servo outputs: RF -> tiltMotorRight, RA -> tiltMotorRearRight, LF -> tiltMotorLeft, LA -> tiltMotorRearLeft
+SERVO9_FUNCTION 76
+SERVO10_FUNCTION 47
+SERVO11_FUNCTION 75
+SERVO12_FUNCTION 46
+# allocator (defaults shown; see MOT_TLT_* descriptions)
+MOT_TLT_HOME 35
+MOT_TLT_LIMIT 83
+MOT_TLT_RATE 229
+MOT_TLT_US_RAD 636.6
+MOT_TLT_CURR 25
+MOT_TLT_MOVE 1
