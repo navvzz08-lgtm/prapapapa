@@ -145,24 +145,21 @@ const AP_Param::GroupInfo AP_Motors6DOF::var_info[] = {
 
     // @Param: TLT_MX_MAX
     // @DisplayName: Jalpari tilt frame: roll torque at full command
-    // @Description: (FRAME_CONFIG 8 only) Torque asked of the thrust allocator at full roll command
-    // @Units: N.m
+    // @Description: (FRAME_CONFIG 8 only) Torque in newton-metres asked of the thrust allocator at full roll command
     // @Range: 0.1 50
     // @User: Advanced
     AP_GROUPINFO("TLT_MX_MAX", 17, AP_Motors6DOF, _tlt_max_torque[0], 9.6f),
 
     // @Param: TLT_MY_MAX
     // @DisplayName: Jalpari tilt frame: pitch torque at full command
-    // @Description: (FRAME_CONFIG 8 only) Torque asked of the thrust allocator at full pitch command
-    // @Units: N.m
+    // @Description: (FRAME_CONFIG 8 only) Torque in newton-metres asked of the thrust allocator at full pitch command
     // @Range: 0.1 50
     // @User: Advanced
     AP_GROUPINFO("TLT_MY_MAX", 18, AP_Motors6DOF, _tlt_max_torque[1], 9.5f),
 
     // @Param: TLT_MZ_MAX
     // @DisplayName: Jalpari tilt frame: yaw torque at full command
-    // @Description: (FRAME_CONFIG 8 only) Torque asked of the thrust allocator at full yaw command
-    // @Units: N.m
+    // @Description: (FRAME_CONFIG 8 only) Torque in newton-metres asked of the thrust allocator at full yaw command
     // @Range: 0.1 50
     // @User: Advanced
     AP_GROUPINFO("TLT_MZ_MAX", 19, AP_Motors6DOF, _tlt_max_torque[2], 19.0f),
