@@ -53,6 +53,14 @@ public:
 
     bool set_reversed(int motor_number, bool reversed);
 
+    // Jalpari tilt frame (FRAME_CONFIG 8): state for telemetry and logs, and the pilot's pod hold
+    bool is_jalpari_tilt_frame() const { return (sub_frame_t)_active_frame_class == SUB_FRAME_JALPARI_TILT; }
+    float get_tilt_deg(uint8_t pod) const;          // where the servo model says pod RF, RA, LF, LA is
+    float get_tilt_cmd_deg(uint8_t pod) const;      // angle sent to that pod's servo
+    const AP_MotorsTiltAlloc::Result &get_tilt_result() const { return _tilt_out; }
+    void set_tilt_hold(bool hold);                  // true: pods go to the home pose and stay there
+    bool get_tilt_hold() const { return _tilt_hold; }
+
     // var_info for holding Parameter information
     static const struct AP_Param::GroupInfo        var_info[];
 
@@ -88,6 +96,7 @@ protected:
     AP_MotorsTiltAlloc  _tilt_alloc;
     AP_MotorsTiltAlloc::Result _tilt_out {};
     uint32_t            _tilt_cfg_ms = 0;
+    bool                _tilt_hold = false;     // pilot button: pods held at home, whatever MOT_TLT_MOVE says
 
     float               _forward_factor[AP_MOTORS_MAX_NUM_MOTORS]; // each motors contribution to forward/backward
     float               _lateral_factor[AP_MOTORS_MAX_NUM_MOTORS];  // each motors contribution to lateral (left/right)

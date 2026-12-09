@@ -743,9 +743,37 @@ void AP_Motors6DOF::jalpari_tilt_configure()
     c.home_rad = radians(constrain_float(_tlt_home_deg, 0.0f, degrees(c.tilt_max)));
     c.current_limit_48v = MAX(_tlt_current_max.get(), 0.0f);
     c.cap_us = constrain_float(_tlt_pwm_cap.get(), 25, 400);
-    c.move_pods = _tlt_move != 0;
+    c.move_pods = (_tlt_move != 0) && !_tilt_hold;
     _tilt_alloc.configure(c);
     _tilt_cfg_ms = AP_HAL::millis();
+}
+
+void AP_Motors6DOF::set_tilt_hold(bool hold)
+{
+    if (hold == _tilt_hold) {
+        return;
+    }
+    _tilt_hold = hold;
+    if (is_jalpari_tilt_frame()) {
+        // takes effect now rather than at the next once-a-second parameter check
+        jalpari_tilt_configure();
+    }
+}
+
+float AP_Motors6DOF::get_tilt_deg(uint8_t pod) const
+{
+    if (pod >= AP_MotorsTiltAlloc::NUM_PODS) {
+        return 0.0f;
+    }
+    return degrees(_tilt_alloc.pod_model()[pod]);
+}
+
+float AP_Motors6DOF::get_tilt_cmd_deg(uint8_t pod) const
+{
+    if (pod >= AP_MotorsTiltAlloc::NUM_PODS) {
+        return 0.0f;
+    }
+    return degrees(_tilt_out.tilt_cmd[pod]);
 }
 
 // Jalpari tilt frame: ArduSub's commands (normalised, body NED) become a wanted force / torque in newtons
