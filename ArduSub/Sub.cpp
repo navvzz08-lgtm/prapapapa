@@ -144,6 +144,8 @@ const AP_Scheduler::Task Sub::scheduler_tasks[] = {
 #if AP_STATS_ENABLED
     SCHED_TASK(stats_update,           1,    200,  76),
 #endif
+    SCHED_TASK(jalpari_tilt_telemetry, 5,    200,  77),
+    SCHED_TASK(jalpari_tilt_log,      10,    100,  77),
 #ifdef USERHOOK_FASTLOOP
     SCHED_TASK(userhook_FastLoop,    100,     75,  78),
 #endif

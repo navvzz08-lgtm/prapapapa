@@ -569,6 +569,9 @@ private:
     void translate_pos_control_rp(float &lateral_out, float &forward_out);
 
     void stats_update();
+    // jalpari_tilt.cpp
+    void jalpari_tilt_telemetry();
+    void jalpari_tilt_log();
 
     uint16_t get_pilot_speed_dn() const;
 

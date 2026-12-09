@@ -614,7 +614,11 @@ void Sub::handle_jsbutton_press(uint8_t _button, bool shift, bool held)
         break;
 
     case JSButton::button_function_t::k_custom_1:
-        // Not implemented
+        // Jalpari tilt frame: hold the pods at the home pose (toggle)
+        if (!held && motors.is_jalpari_tilt_frame()) {
+            motors.set_tilt_hold(!motors.get_tilt_hold());
+            GCS_SEND_TEXT(MAV_SEVERITY_INFO, motors.get_tilt_hold() ? "#Pods held at home" : "#Pods free");
+        }
         break;
     case JSButton::button_function_t::k_custom_2:
         // Not implemented
