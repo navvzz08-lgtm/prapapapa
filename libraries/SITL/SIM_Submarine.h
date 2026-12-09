@@ -109,5 +109,9 @@ protected:
     Frame *frame;
     Thruster* thrusters;
     uint8_t n_thrusters;
+
+    // Jalpari tilt frame ("jalpari"): thruster directions rebuilt every step from the tilt servo outputs
+    bool jalpari = false;
+    Thruster jalpari_thruster(const struct sitl_input &input, uint8_t i) const;
 };
 }

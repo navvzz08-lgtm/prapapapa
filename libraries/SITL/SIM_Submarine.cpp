@@ -18,6 +18,14 @@
 
 #include "SIM_Submarine.h"
 #include <AP_Motors/AP_Motors.h>
+#include <AP_Vehicle/AP_Vehicle_Type.h>
+#if APM_BUILD_TYPE(APM_BUILD_ArduSub)
+// AP_Motors is only linked into ArduSub, so the Jalpari model is only built there
+#include <AP_Motors/AP_MotorsTiltAlloc.h>
+#define SIM_JALPARI_ENABLED 1
+#else
+#define SIM_JALPARI_ENABLED 0
+#endif
 
 #include <stdio.h>
 
@@ -62,7 +70,41 @@ Submarine::Submarine(const char *frame_str) :
         thrusters = vectored_6dof_thrusters;
         n_thrusters = 8;
     }
+#if SIM_JALPARI_ENABLED
+    if (strstr(frame_str, "jalpari")) {
+        // RF, RA, LF, LA corner pods + bow, stern on servos 1-6; pod tilt servos on 9-12
+        jalpari = true;
+        n_thrusters = AP_MotorsTiltAlloc::NUM_THRUSTERS;
+    }
+#endif
     lock_step_scheduled = true;
+}
+
+// Jalpari thruster i, using the allocator's own geometry (rev G.14, default CG) at the pod angles the
+// tilt servos are driven to. Servo 9 + k drives pod k: 1500 us = flat, 1100 / 1900 us = -/+ 90 deg
+// (sub-jalpari.parm sets SERVO9-12 MIN/TRIM/MAX and MOT_TLT_SRV_DEG to match). The servos are taken to be
+// where they are told; the allocator's own servo model handles the delay.
+Thruster Submarine::jalpari_thruster(const struct sitl_input &input, uint8_t i) const
+{
+#if !SIM_JALPARI_ENABLED
+    return thrusters[i];
+#else
+    static const AP_MotorsTiltAlloc geom;
+    float theta[AP_MotorsTiltAlloc::NUM_PODS];
+    for (uint8_t k = 0; k < AP_MotorsTiltAlloc::NUM_PODS; k++) {
+        const uint16_t pwm = input.servos[8 + k];
+        theta[k] = 0.0f;
+        if (pwm >= 900 && pwm <= 2100) {
+            theta[k] = radians(constrain_float((pwm - 1500) / 400.0f, -1.0f, 1.0f) * 90.0f);
+        }
+    }
+    float b[6][AP_MotorsTiltAlloc::NUM_THRUSTERS];
+    geom.B(theta, b);
+    // B is [Fx Fy Fz Mx My Mz] per newton in REP-103 (x forward, y left, z up). This model is NED with
+    // torque = factor * thrust * thruster_mount_radius, so y and z flip and the moments are divided by the radius.
+    const float r = frame_property.thruster_mount_radius;
+    return Thruster(i, b[3][i] / r, -b[4][i] / r, -b[5][i] / r, b[2][i], b[0][i], -b[1][i]);
+#endif
 }
 
 float Submarine::perpendicular_distance_to_rangefinder_surface() const
@@ -80,7 +122,7 @@ void Submarine::calculate_forces(const struct sitl_input &input, Vector3f &rot_a
     body_accel = dcm.transposed() *  Vector3f(0, 0, -calculate_buoyancy_acceleration());
 
     for (int i = 0; i < n_thrusters; i++) {
-        Thruster t = thrusters[i];
+        Thruster t = jalpari ? jalpari_thruster(input, i) : thrusters[i];
         int16_t pwm = input.servos[t.servo];
         float output = 0;
         // if valid pwm and not in the esc deadzone

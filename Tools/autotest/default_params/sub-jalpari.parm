@@ -1,0 +1,22 @@
+# SITL: Jalpari tilt frame (rev G.14), loaded on top of sub.parm by `-f jalpari`.
+# Thrusters RF, RA, LF, LA, bow, stern on SERVO1-6 (frame sets them); pod tilt servos on SERVO9-12.
+# The SITL model reads the tilt servos as 1500 us = flat, 1100 / 1900 us = -/+ 90 deg, so these match it.
+# The real vehicle's settings are in Tools/jalpari/jalpari_tilt.parm.
+FRAME_CONFIG 8
+SERVO9_FUNCTION 76
+SERVO10_FUNCTION 47
+SERVO11_FUNCTION 75
+SERVO12_FUNCTION 46
+MOT_TLT_SRV_DEG 90
+SERVO9_MIN 1100
+SERVO9_TRIM 1500
+SERVO9_MAX 1900
+SERVO10_MIN 1100
+SERVO10_TRIM 1500
+SERVO10_MAX 1900
+SERVO11_MIN 1100
+SERVO11_TRIM 1500
+SERVO11_MAX 1900
+SERVO12_MIN 1100
+SERVO12_TRIM 1500
+SERVO12_MAX 1900
