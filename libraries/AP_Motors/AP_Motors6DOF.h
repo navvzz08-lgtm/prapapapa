@@ -80,7 +80,7 @@ protected:
     AP_Float            _tlt_home_deg;
     AP_Float            _tlt_limit_deg;
     AP_Float            _tlt_rate_dps;
-    AP_Float            _tlt_us_per_rad;
+    AP_Float            _tlt_srv_deg;
     AP_Float            _tlt_current_max;
     AP_Float            _tlt_cg[3];
     AP_Int16            _tlt_pwm_cap;

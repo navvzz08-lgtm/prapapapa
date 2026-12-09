@@ -191,13 +191,13 @@ const AP_Param::GroupInfo AP_Motors6DOF::var_info[] = {
     // @User: Advanced
     AP_GROUPINFO("TLT_RATE", 22, AP_Motors6DOF, _tlt_rate_dps, 229.0f),
 
-    // @Param: TLT_US_RAD
-    // @DisplayName: Jalpari tilt frame: servo pulse per radian
-    // @Description: (FRAME_CONFIG 8 only) Servo pulse change per radian of pod angle; negative reverses the servo. 1500 us = pod flat
-    // @Units: PWM
-    // @Range: -1500 1500
+    // @Param: TLT_SRV_DEG
+    // @DisplayName: Jalpari tilt frame: pod angle at servo end points
+    // @Description: (FRAME_CONFIG 8 only) Pod angle at each tilt servo's SERVOn_MAX (+) and SERVOn_MIN (-). SERVOn_TRIM is the pulse for a flat pod and SERVOn_REVERSED flips a servo, so each pod is calibrated on its own output. The pod limit is never larger than this
+    // @Units: deg
+    // @Range: 10 135
     // @User: Advanced
-    AP_GROUPINFO("TLT_US_RAD", 23, AP_Motors6DOF, _tlt_us_per_rad, 636.6f),
+    AP_GROUPINFO("TLT_SRV_DEG", 23, AP_Motors6DOF, _tlt_srv_deg, 90.0f),
 
     // @Param: TLT_CURR
     // @DisplayName: Jalpari tilt frame: thruster current limit
@@ -722,13 +722,26 @@ bool AP_Motors6DOF::set_reversed(int motor_number, bool reversed) {
     return true;
 }
 
+// pods: RF -> tiltMotorRight, RA -> tiltMotorRearRight, LF -> tiltMotorLeft, LA -> tiltMotorRearLeft
+static const SRV_Channel::Function jalpari_tilt_fn[AP_MotorsTiltAlloc::NUM_PODS] = {
+    SRV_Channel::k_tiltMotorRight,
+    SRV_Channel::k_tiltMotorRearRight,
+    SRV_Channel::k_tiltMotorLeft,
+    SRV_Channel::k_tiltMotorRearLeft,
+};
+
 void AP_Motors6DOF::jalpari_tilt_configure()
 {
     AP_MotorsTiltAlloc::Config c;
     for (uint8_t i = 0; i < 3; i++) {
         c.cg[i] = _tlt_cg[i];
     }
-    c.tilt_max = radians(constrain_float(_tlt_limit_deg, 10.0f, 89.0f));
+    // the pods can't be asked past the angle their servos are calibrated to
+    const float srv_deg = constrain_float(_tlt_srv_deg, 10.0f, 135.0f);
+    for (uint8_t k = 0; k < AP_MotorsTiltAlloc::NUM_PODS; k++) {
+        SRV_Channels::set_angle(jalpari_tilt_fn[k], uint16_t(srv_deg * 100.0f));
+    }
+    c.tilt_max = radians(MIN(constrain_float(_tlt_limit_deg, 10.0f, 89.0f), srv_deg));
     c.tilt_rate = radians(MAX(_tlt_rate_dps.get(), 1.0f));
     c.home_rad = radians(constrain_float(_tlt_home_deg, 0.0f, degrees(c.tilt_max)));
     c.current_limit_48v = MAX(_tlt_current_max.get(), 0.0f);
@@ -810,17 +823,10 @@ void AP_Motors6DOF::output_armed_stabilizing_jalpari_tilt()
     }
 }
 
-// pods: RF -> tiltMotorRight, RA -> tiltMotorRearRight, LF -> tiltMotorLeft, LA -> tiltMotorRearLeft
+// pod angle -> each tilt servo's own SERVOn_TRIM (flat) / MIN / MAX / REVERSED
 void AP_Motors6DOF::jalpari_tilt_output_servos()
 {
-    static const SRV_Channel::Function fn[AP_MotorsTiltAlloc::NUM_PODS] = {
-        SRV_Channel::k_tiltMotorRight,
-        SRV_Channel::k_tiltMotorRearRight,
-        SRV_Channel::k_tiltMotorLeft,
-        SRV_Channel::k_tiltMotorRearLeft,
-    };
     for (uint8_t k = 0; k < AP_MotorsTiltAlloc::NUM_PODS; k++) {
-        const float pwm = 1500.0f + _tlt_us_per_rad * _tilt_out.tilt_cmd[k];
-        SRV_Channels::set_output_pwm(fn[k], uint16_t(constrain_float(pwm, 500.0f, 2500.0f)));
+        SRV_Channels::set_output_scaled(jalpari_tilt_fn[k], degrees(_tilt_out.tilt_cmd[k]) * 100.0f);
     }
 }

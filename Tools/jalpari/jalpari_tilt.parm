@@ -1,18 +1,42 @@
 # Starter settings for the Jalpari tilt frame (ArduSub 4.7.3 + AP_MotorsTiltAlloc).
 # Load in QGC: Vehicle Setup > Parameters > Tools > Load from file. Reboot afterwards.
-# Assumed wiring (check against the real harness before arming):
+# Assumed wiring (check against the real harness before arming; ICD F-1 doesn't say which pod is which):
 #   M1..M6  = ESCs for RF, RA, LF, LA corner pods, bow, stern
+#   M7, M8  = lights 1, 2
 #   M9..M12 = tilt servos for RF, RA, LF, LA
 FRAME_CONFIG 8
+SERVO7_FUNCTION 181
+SERVO8_FUNCTION 182
 # tilt servo outputs: RF -> tiltMotorRight, RA -> tiltMotorRearRight, LF -> tiltMotorLeft, LA -> tiltMotorRearLeft
 SERVO9_FUNCTION 76
 SERVO10_FUNCTION 47
 SERVO11_FUNCTION 75
 SERVO12_FUNCTION 46
+# Tilt servo calibration, one output per pod. TRIM = pulse with the pod flat; MIN / MAX = pulses at
+# -MOT_TLT_SRV_DEG / +MOT_TLT_SRV_DEG; REVERSED = 1 if that pod turns the wrong way.
+# A + pod angle tips that pod's forward thrust upward. Home pose: RF +35, RA -35, LF +35, LA -35 deg.
+# Starting values use the sim's 636.6 us/rad (about 11.1 us/deg): +-83 deg = 1500 -+ 922 us.
+# Measure each pod with a protractor and set these; the values below are outside QGC's suggested 800-2200 range.
+MOT_TLT_SRV_DEG 83
+SERVO9_TRIM 1500
+SERVO9_MIN 578
+SERVO9_MAX 2422
+SERVO9_REVERSED 0
+SERVO10_TRIM 1500
+SERVO10_MIN 578
+SERVO10_MAX 2422
+SERVO10_REVERSED 0
+SERVO11_TRIM 1500
+SERVO11_MIN 578
+SERVO11_MAX 2422
+SERVO11_REVERSED 0
+SERVO12_TRIM 1500
+SERVO12_MIN 578
+SERVO12_MAX 2422
+SERVO12_REVERSED 0
 # allocator (defaults shown; see MOT_TLT_* descriptions)
 MOT_TLT_HOME 35
 MOT_TLT_LIMIT 83
 MOT_TLT_RATE 229
-MOT_TLT_US_RAD 636.6
 MOT_TLT_CURR 25
 MOT_TLT_MOVE 1

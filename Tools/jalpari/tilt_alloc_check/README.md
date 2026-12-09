@@ -38,6 +38,9 @@ torque to within 0.005 N.
 
 * ArduSub's own holds (stabilize, depth hold) make the force/torque; the sim's `control.py` holds are not ported.
 * No servo angle feedback on the real ROV: the pods are assumed to be where a servo model (rate `MOT_TLT_RATE`) says.
+* Pod angle -> servo pulse goes through each output's own `SERVOn_TRIM` (pod flat), `SERVOn_MIN` / `SERVOn_MAX`
+  (pulses at -/+ `MOT_TLT_SRV_DEG`) and `SERVOn_REVERSED`, so mirrored servos are calibrated per pod. The sim uses one
+  fixed 636.6 us/rad for all four.
 * Loop latency 0 (the FC closes the loop on board), so the sim's latency predictor is not needed.
 * Spin-up lead off by default (the live sim runs with it off too).
 * Pod updates run at the sim's 50 Hz, spread over the 400 Hz loop.
