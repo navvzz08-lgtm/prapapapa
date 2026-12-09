@@ -45,3 +45,19 @@ torque to within 0.005 N.
 * Spin-up lead off by default (the live sim runs with it off too).
 * Pod updates run at the sim's 50 Hz, spread over the 400 Hz loop.
 * Geometry is rev G.14; CG from the ICD (V-5), set by `MOT_TLT_CG_X/Y/Z`. The sim branch still uses rev G.9.
+
+## Sign-chain and pod-hold checks (9 Dec 2026)
+
+`chain.cpp`: each single ArduSub command (roll, pitch, yaw, throttle, forward, lateral, at 0.4) goes through the
+frame's NED -> REP-103 mapping, the allocator, and the SITL `jalpari` model's thruster factors. Each must come
+out as only that motion, the right way, at 0.4 x its `MOT_TLT_*_MAX`.
+`swing.cpp`: full lateral demand for 6 s with the pods free and then held at home (the `custom_1` button).
+
+```bash
+g++ -std=gnu++17 -O1 -include cmath -I../../../libraries/AP_Motors chain.cpp ../../../libraries/AP_Motors/AP_MotorsTiltAlloc.cpp -o chain && ./chain
+g++ -std=gnu++17 -O1 -include cmath -I../../../libraries/AP_Motors swing.cpp ../../../libraries/AP_Motors/AP_MotorsTiltAlloc.cpp -o swing && ./swing
+```
+
+Results: every command gave exactly its own axis (roll 3.84 N.m, pitch 3.80, yaw 7.60, up 16.8 N, forward 26.4,
+right 14.0; every other axis 0.00). Full lateral: pods free -> RF +1, RA -10, LF +26, LA -55 deg, load 0.56;
+pods held -> home pose, load 0.91; 35.0 N delivered both times.
