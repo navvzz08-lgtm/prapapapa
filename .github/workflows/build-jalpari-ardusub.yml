@@ -9,10 +9,8 @@ name: Build Jalpari ArduSub (CUAV-7-Nano)
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'libraries/AP_Motors/**'
-      - 'ArduSub/**'
-      - '.github/workflows/build-jalpari-ardusub.yml'
+    branches:
+      - 'jalpari-*'
 
 jobs:
   build:
